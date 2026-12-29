@@ -6,11 +6,13 @@ export const validateRegister = [
             in: ["body"],
             trim: true,
             notEmpty: {
-                errorMessage: "Name is required"
+                errorMessage: "Name is required",
+                bail:true
             },
             isLength: {
                 options: { min: 3, max: 30 },
-                errorMessage: "Name must be between 3 and 30 characters"
+                errorMessage: "Name must be between 3 and 30 characters",
+                bail:true
             },
             matches: {
                 options: /^[a-zA-Z\s]+$/,
@@ -22,10 +24,12 @@ export const validateRegister = [
             in: ["body"],
             trim: true,
             notEmpty: {
-                errorMessage: "Email is required"
+                errorMessage: "Email is required",
+                bail:true
             },
             isEmail: {
-                errorMessage: "Enter a valid email address"
+                errorMessage: "Enter a valid email address",
+                bail:true
             },
             normalizeEmail: true
         },
@@ -33,11 +37,14 @@ export const validateRegister = [
         password: {
             in: ["body"],
             notEmpty: {
-                errorMessage: "Password is required"
+                errorMessage: "Password is required",
+                bail:true
             },
+            trim:true,
             isLength: {
                 options: { min: 8 },
-                errorMessage: "Password must contain at least 8 characters"
+                errorMessage: "Password must contain at least 8 characters",
+                bail:true
             },
             custom: {
                 options: (value) =>
