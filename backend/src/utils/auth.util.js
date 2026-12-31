@@ -17,3 +17,10 @@ export const generateRefreshToken=(userId,role)=>{
 );
 return token;
 }
+
+export const verifyRefreshToken=(refreshToken)=>{
+    return jwt.verify(
+    refreshToken,
+    config.REFRESH_TOKEN
+);
+}
