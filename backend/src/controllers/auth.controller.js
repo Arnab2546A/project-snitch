@@ -54,4 +54,47 @@ return res.status(201).json({
     }
 }
 
-export {registerUserController};
+const loginController=async (req,res)=>{
+    try{
+        const {email,password}=req.body;
+        const user=await userModel.findOne({email});
+        if(!user){
+            return res.status(400).json({
+                message:"Invalid email or password"
+            })
+        }
+        const isValidPassword=await bcrypt.compare(password,user.passwordHash)
+
+        if(!isValidPassword){
+            return res.status(400).json({
+                message:"Invalid email or password"
+            })
+        }
+        const accessToken=generateAccessToken(user._id,user.role);
+        const refreshToken=generateRefreshToken(user._id,user.role);
+        res.cookie("refreshToken",refreshToken,{
+            httpOnly:true
+        })
+        await userModel.findByIdAndUpdate(user._id,
+            {
+                refreshToken
+            }
+        )
+        return res.status(200).json({
+            message:"user logged in successfully",
+            data:{
+                email:user.email,
+                name:user.name,
+                role:user.role
+            },
+            accessToken
+        })
+    }
+    catch(err){
+        return res.status(500).json({
+            message:"Internal Server error"
+        })
+    }
+}
+
+export {registerUserController,loginController};
