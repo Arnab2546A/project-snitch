@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs'
 import {generateAccessToken,generateRefreshToken} from '../utils/auth.util.js'
 const registerUserController=async (req,res)=>{
     try{
-        const {name,email,password,role}=req.body;
+        const {name,email,password}=req.body;
     const isUserExists=await userModel.findOne({
         email
     })
@@ -24,16 +24,29 @@ const user=await userModel.create({
     email,
     name,
     passwordHash:await bcrypt.hash(password,12),
-    role
 })
 
 const accessToken=generateAccessToken(user._id,user.role);
 const refreshToken=generateRefreshToken(user._id,user.role);
+await userModel.findByIdAndUpdate(user._id,
+    {
+        refreshToken
+    }
+)
+res.cookie('refreshToken',refreshToken,
+    {
+        httpOnly:true
+    }
+)
+
 return res.status(201).json({
-    message:"user created successfully",
-    user,
-    accessToken,
-    refreshToken
+    message:"User created successfully",
+    data:{
+        email:user.email,
+        name:user.name,
+        id:user.id
+    },
+    accessToken
 })
     }
     catch(err){
