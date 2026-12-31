@@ -24,3 +24,9 @@ export const verifyRefreshToken=(refreshToken)=>{
     config.REFRESH_TOKEN
 );
 }
+export const verifyAccessToken=(accessToken)=>{
+    return jwt.verify(
+    accessToken,
+    config.ACCESS_TOKEN
+);
+}
