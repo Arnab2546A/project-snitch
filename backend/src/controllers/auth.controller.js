@@ -1,6 +1,6 @@
 import userModel from '../model/user.model.js'
 import bcrypt from 'bcryptjs'
-import {generateAccessToken,generateRefreshToken} from '../utils/auth.util.js'
+import {generateAccessToken,generateRefreshToken,verifyRefreshToken} from '../utils/auth.util.js'
 const registerUserController=async (req,res)=>{
     try{
         const {name,email,password}=req.body;
@@ -96,5 +96,50 @@ const loginController=async (req,res)=>{
         })
     }
 }
-
-export {registerUserController,loginController};
+const refreshController=async (req,res)=>{
+    const refreshToken=req.cookies.refreshToken;
+    if(!refreshToken){
+        return res.status(400).json({
+            message:'refresh token is required'
+        })
+    }
+    try{
+        const data=verifyRefreshToken(refreshToken)
+        const user=await userModel.findById(data.userId)
+        if(refreshToken!=user.refreshToken){
+            await userModel.findByIdAndUpdate(user._id,
+                {
+                    refreshToken:null
+                }
+            )
+            return res.status(401).json({
+                message:"Refresh token mismatch"
+            })
+        }
+        const accessToken=generateAccessToken(user._id,user.role)
+        const newRefreshToken=generateRefreshToken(user._id,user.role)
+        res.cookie("refreshToken",newRefreshToken,{
+            httpOnly:true
+        })
+        await userModel.findByIdAndUpdate(user._id,
+            {
+                refreshToken:newRefreshToken
+            }
+        )
+        return res.status(200).json({
+            message:"access token updated successfully",
+            data:{
+                email:user.email,
+                name:user.name,
+                role:user.role
+            },
+            accessToken
+        })
+    }
+    catch(err){
+        return res.status(400).json({
+            message:"Invalid refresh token"
+        })
+    }
+}
+export {registerUserController,loginController,refreshController};
