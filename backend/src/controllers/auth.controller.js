@@ -142,4 +142,16 @@ const refreshController=async (req,res)=>{
         })
     }
 }
-export {registerUserController,loginController,refreshController};
+const authMeController=async (req,res)=>{
+    const data=req.data
+    const user=await userModel.findById(data.userId)
+    return res.status(200).json({
+        message:"User found successfully",
+        data:{
+            email:user.email,
+            name:user.name,
+            id:user._id
+        },
+    })
+}
+export {registerUserController,loginController,refreshController,authMeController};
